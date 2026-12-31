@@ -74,6 +74,10 @@ export async function openSettledGalaxy(page: Page): Promise<void> {
   await mockNetwork(page);
   await page.goto("/");
   await expect.poll(async () => (await drawnNodes(page)).length).toBe(VIEW.nodes.length);
+  // the first layout tick places the spheres and links: let it run before the cooldown ends
+  await expect
+    .poll(async () => (await visibleShapes(page)).spheres.some((center) => center.some(Boolean)))
+    .toBe(true);
   await skipTime(page, COOLDOWN_MS);
   await expect
     .poll(async () => {
