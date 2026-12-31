@@ -24,5 +24,8 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # 3D rendering: the bumps most likely to change the UI, kept apart
+      frontend-3d:
+        patterns: ["three", "three-*", "@types/three", "react-force-graph-3d"]
       frontend-minor-patch:
         update-types: [minor, patch]
