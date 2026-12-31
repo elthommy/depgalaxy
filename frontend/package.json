@@ -15,7 +15,7 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-force-graph-3d": "1.29.3",
+    "react-force-graph-3d": "1.30.0",
     "three": "^0.188.0",
     "three-spritetext": "^1.10.0",
     "zustand": "^5.1.1"
