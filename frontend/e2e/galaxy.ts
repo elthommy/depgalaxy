@@ -115,6 +115,17 @@ function visibleShapes(page: Page): Promise<{ spheres: number[][]; segments: num
   });
 }
 
+/** Count the links drawn by the library itself: only those of the current path. */
+export function highlightedLinks(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    let links = 0;
+    window.__galaxy!.current!.scene().traverse((object) => {
+      if ((object as { __graphObjType?: string }).__graphObjType === "link") links += 1;
+    });
+    return links;
+  });
+}
+
 /** Every node and link must be drawn where the layout puts it. */
 export async function expectGalaxyInPlace(page: Page): Promise<void> {
   await expect(async () => {

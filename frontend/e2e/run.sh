@@ -14,5 +14,7 @@ engine=$(command -v docker || command -v podman) || {
 version=$(node -p "require('@playwright/test/package.json').version")
 
 npx vite build --mode e2e --outDir dist-e2e --logLevel warn
-exec "$engine" run --rm --init --ipc=host -v "$PWD:/work" -w /work \
+# label=disable: hosts that enforce SELinux would deny access to the mount
+exec "$engine" run --rm --init --ipc=host --security-opt label=disable \
+    -v "$PWD:/work" -w /work \
     "mcr.microsoft.com/playwright:v$version-noble" npx playwright test "$@"

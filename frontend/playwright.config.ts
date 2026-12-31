@@ -13,8 +13,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   // the platform is always the image's: keep it out of the file names
   snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
-  // the image makes rendering reproducible; one line of small text is ~400 pixels
-  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixels: 50 } },
+  // the image makes rendering reproducible; one changed digit is only ~20 pixels
+  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixels: 0 } },
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1280, height: 800 },

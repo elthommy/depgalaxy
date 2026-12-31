@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { drawnNodes, expectGalaxyInPlace, openSettledGalaxy, showPath } from "./galaxy";
+import {
+  drawnNodes,
+  expectGalaxyInPlace,
+  highlightedLinks,
+  openSettledGalaxy,
+  showPath,
+} from "./galaxy";
 
 let errors: string[];
 
@@ -31,7 +37,10 @@ test("showing names on a settled galaxy adds them without moving anything", asyn
 });
 
 test("highlighting a path on a settled galaxy keeps everything in place", async ({ page }) => {
+  expect(await highlightedLinks(page)).toBe(0);
   await showPath(page);
+  // curl → libssl → libc
+  await expect.poll(() => highlightedLinks(page)).toBe(2);
   await expectGalaxyInPlace(page);
 });
 
