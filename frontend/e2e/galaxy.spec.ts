@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { drawnNodes, expectNodesInPlace, openSettledGalaxy, showPath } from "./galaxy";
+import { drawnNodes, expectGalaxyInPlace, openSettledGalaxy, showPath } from "./galaxy";
 
 let errors: string[];
 
@@ -16,23 +16,23 @@ test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
-test("draws every node where the layout puts it", async ({ page }) => {
+test("draws every node and link where the layout puts it", async ({ page }) => {
   await expect(page.getByText("10 nodes · 9 edges")).toBeVisible();
-  await expectNodesInPlace(page);
+  await expectGalaxyInPlace(page);
 });
 
-test("showing names on a settled galaxy adds them without moving nodes", async ({ page }) => {
+test("showing names on a settled galaxy adds them without moving anything", async ({ page }) => {
   const before = await drawnNodes(page);
   await page.getByText("Show names").click();
   await expect
     .poll(async () => (await drawnNodes(page)).map((n) => n.children))
     .toEqual(before.map((n) => n.children + 1));
-  await expectNodesInPlace(page);
+  await expectGalaxyInPlace(page);
 });
 
-test("highlighting a path on a settled galaxy keeps nodes in place", async ({ page }) => {
+test("highlighting a path on a settled galaxy keeps everything in place", async ({ page }) => {
   await showPath(page);
-  await expectNodesInPlace(page);
+  await expectGalaxyInPlace(page);
 });
 
 // e.g. picking a second node while the camera still flies to the first one

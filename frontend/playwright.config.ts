@@ -13,7 +13,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   // the platform is always the image's: keep it out of the file names
   snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
-  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
+  // the image makes rendering reproducible; one line of small text is ~400 pixels
+  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixels: 50 } },
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1280, height: 800 },
@@ -21,7 +22,7 @@ export default defineConfig({
     launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   },
   webServer: {
-    command: `npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
+    command: `node e2e/serve.mjs dist-e2e ${PORT}`,
     port: PORT,
   },
 });

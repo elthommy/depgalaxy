@@ -1,4 +1,5 @@
 import { type Page, expect } from "@playwright/test";
+import type { InstancedMesh, Line, LineSegments } from "three";
 import { VIEW, mockNetwork } from "./fixtures";
 
 /** Longer than the layout's cooldownTime for small graphs (src/simulation.ts). */
@@ -84,12 +85,51 @@ export async function openSettledGalaxy(page: Page): Promise<void> {
     .toBe(true);
 }
 
-/** Every node must be drawn where the layout puts it. */
-export async function expectNodesInPlace(page: Page): Promise<void> {
+/** What the user sees: sphere centers and link segments [x1, y1, z1, x2, y2, z2]. */
+function visibleShapes(page: Page): Promise<{ spheres: number[][]; segments: number[][] }> {
+  return page.evaluate(() => {
+    const spheres: number[][] = [];
+    const segments: number[][] = [];
+    const addSegments = (line: Line) => {
+      const { array } = line.geometry.attributes.position;
+      for (let i = 0; i < array.length; i += 6) segments.push([...array.slice(i, i + 6)]);
+    };
+    const scene = window.__galaxy!.current!.scene();
+    // our batched layers sit directly in the scene (src/nodeLayer.ts, src/linkLayer.ts)
+    for (const child of scene.children) {
+      if ((child as InstancedMesh).isInstancedMesh) {
+        const { array } = (child as InstancedMesh).instanceMatrix;
+        // the translation of each 4x4 matrix
+        for (let i = 12; i < array.length; i += 16) spheres.push([...array.slice(i, i + 3)]);
+      }
+      for (const part of child.children) {
+        if ((part as LineSegments).isLineSegments) addSegments(part as LineSegments);
+      }
+    }
+    // the library itself only draws the links of the current path
+    scene.traverse((object) => {
+      const { __graphObjType } = object as unknown as { __graphObjType?: string };
+      if (__graphObjType === "link") addSegments(object as Line);
+    });
+    return { spheres, segments };
+  });
+}
+
+/** Every node and link must be drawn where the layout puts it. */
+export async function expectGalaxyInPlace(page: Page): Promise<void> {
   await expect(async () => {
     const nodes = await drawnNodes(page);
     expect(nodes).toHaveLength(VIEW.nodes.length);
     for (const { id, layout, drawn } of nodes) expect(drawn, id).toEqual(layout);
+
+    // GPU buffers hold 32-bit floats
+    const layout = new Map(nodes.map((n) => [n.id, n.layout.map(Math.fround)]));
+    const { spheres, segments } = await visibleShapes(page);
+    const plain = VIEW.nodes.filter((n) => !n.is_pack);
+    expect(spheres).toEqual(plain.map((n) => layout.get(n.id)));
+    const links = VIEW.edges.map((e) => [...layout.get(e.source)!, ...layout.get(e.target)!]);
+    // links are grouped by material: compare them in any order
+    expect(segments.map(String).sort()).toEqual(links.map(String).sort());
   }).toPass({ timeout: 5_000 });
 }
 
