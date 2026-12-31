@@ -24,5 +24,12 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # 3D rendering: the bumps most likely to change the UI, kept apart.
+      # Held at react-force-graph-3d 1.29.3, with "overrides" in package.json for
+      # the packages under it, until three-render-objects stops calling remove()
+      # on tweens. Drop the overrides to try newer versions: they also apply to
+      # these PRs, so a green one does not prove the bug is gone.
+      frontend-3d:
+        patterns: ["three", "three-*", "@types/three", "react-force-graph-3d"]
       frontend-minor-patch:
         update-types: [minor, patch]

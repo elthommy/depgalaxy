@@ -15,6 +15,8 @@ export default function App() {
   useGraphView();
   usePath();
   const fgRef = useRef<FGMethods | undefined>(undefined);
+  // lets the UI tests (e2e/) read the 3D scene; stripped from normal builds
+  if (import.meta.env.MODE === "e2e") window.__galaxy = fgRef;
 
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>

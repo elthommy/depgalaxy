@@ -102,6 +102,7 @@ Common tasks are in the `Makefile`:
 | `make seed` | Load the ~2000-node demo galaxy into the running backend |
 | `make seed-ldd BIN=/usr/bin/curl` | Import the dynamic deps of a binary |
 | `make test` | Backend format/lint/tests, frontend typecheck/tests |
+| `make test-ui` | Browser tests of the UI, 3D scene included (needs docker or podman) |
 | `make fmt` | Format and autofix the backend |
 
 Backend tests use pytest; lint and formatting use ruff:
@@ -114,12 +115,23 @@ uv run ruff format . && uv run ruff check --fix .
 
 Frontend tests use Vitest + Testing Library in jsdom. They cover the
 API client, the store, the palette, and the UI panels. The 3D canvas
-needs WebGL and is not unit-tested.
+needs WebGL, so browser tests cover it instead (see below).
 
 ```bash
 cd frontend
 npm test            # vitest run
 npm run typecheck   # tsc --noEmit
+```
+
+The UI tests in `frontend/e2e` run the built app in Chromium against fixed
+API responses. They check the live 3D scene (nodes drawn where the layout
+puts them, names, path highlight, clicks) and compare screenshots of the
+panels. They run in the official Playwright image so that screenshots match
+on every machine.
+
+```bash
+npm run test:ui
+npm run test:ui -- --update-snapshots   # after an intended visual change
 ```
 
 The default branch is `master`.
